@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, CheckCircle2, ExternalLink, ShieldAlert, Loader2 } from 'lucide-react';
 
 export default function GoogleFormGate({
@@ -11,14 +11,41 @@ export default function GoogleFormGate({
   isModal = false,
   requireVerification = false,
   verifyEndpoint = '',
+  formOnly = false,
 }) {
   const [identifier, setIdentifier] = useState('');
   const [isVerifying, setIsVerifying] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const loadCountRef = useRef(0);
+  const confirmedRef = useRef(false);
+  const submitTimerRef = useRef(null);
 
   const embeddedUrl = formUrl.includes('?')
     ? `${formUrl}&embedded=true`
     : `${formUrl}?embedded=true`;
+
+  useEffect(() => {
+    loadCountRef.current = 0;
+    confirmedRef.current = false;
+    return () => {
+      if (submitTimerRef.current) {
+        clearTimeout(submitTimerRef.current);
+      }
+    };
+  }, [embeddedUrl]);
+
+  const handleIframeLoad = () => {
+    if (!formOnly || confirmedRef.current) {
+      return;
+    }
+    loadCountRef.current += 1;
+    if (loadCountRef.current >= 2) {
+      confirmedRef.current = true;
+      submitTimerRef.current = setTimeout(() => {
+        onConfirm();
+      }, 600);
+    }
+  };
 
   const handleAction = async () => {
     if (!requireVerification) {
@@ -63,6 +90,23 @@ export default function GoogleFormGate({
   const containerClass = isModal
     ? 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-page-in overflow-y-auto'
     : 'relative z-10 min-h-screen flex items-center justify-center p-4 sm:p-6 animate-page-in';
+
+  if (formOnly) {
+    return (
+      <div className={containerClass}>
+        <div className="relative w-full max-w-3xl glass-panel-strong rounded-3xl p-3 sm:p-4 border-pink-400/60 shadow-[0_0_70px_rgba(255,42,133,0.35)] my-auto">
+          <div className="w-full rounded-2xl overflow-hidden border border-pink-400/30 bg-white/95 shadow-inner">
+            <iframe
+              src={embeddedUrl}
+              title={title}
+              onLoad={handleIframeLoad}
+              className="w-full h-[82vh] min-h-[480px] max-h-[820px] border-0"
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={containerClass}>

@@ -20,7 +20,6 @@ const PARTICIPANT_FORM_URL =
   'https://docs.google.com/forms/d/1LDK1Zk-lkYK4_gMmjLO80-BAJWJhJWXHp-vHGA_q_vw/viewform';
 const WINNER_FORM_URL =
   'https://docs.google.com/forms/d/1okD_BVX2hKS7h95fd38eoHkYrsBmFrZ3ofFuZMI7nvk/viewform';
-const REGISTRATION_VERIFY_URL = import.meta.env.VITE_REGISTRATION_VERIFY_URL || '';
 const VERIFIED_STORAGE_KEY = 'glass_bridge_verified_email';
 
 function formatTimer(totalSeconds) {
@@ -419,16 +418,12 @@ export default function App() {
       {/* Top Navigation */}
       {!isRegistered ? (
         <GoogleFormGate
-          badge="PARTICIPANT REGISTRATION"
-          title="REGISTER BEFORE ENTERING"
-          subtitle="Please complete and submit the participant registration form below, then verify your email to enter."
+          formOnly
+          title="Participant Registration"
           formUrl={PARTICIPANT_FORM_URL}
-          buttonLabel="ENTER THE GLASS BRIDGE"
-          requireVerification
-          verifyEndpoint={REGISTRATION_VERIFY_URL}
-          onConfirm={(verifiedEmail) => {
+          onConfirm={() => {
             try {
-              sessionStorage.setItem(VERIFIED_STORAGE_KEY, verifiedEmail);
+              sessionStorage.setItem(VERIFIED_STORAGE_KEY, 'submitted');
             } catch {
               // ignore storage errors
             }
