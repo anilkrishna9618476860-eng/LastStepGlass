@@ -288,12 +288,14 @@ function PlayerAvatar({ targetPos, isFalling, hasWonAllRows, onLanded }) {
     const t = state.clock.elapsedTime;
 
     if (isFalling) {
-      wasFalling.current = true;
-      flightActive.current = false;
-      flightProgress.current = 0;
-      landedNotified.current = false;
-      currentPos.current.x = THREE.MathUtils.lerp(currentPos.current.x, targetPos[0], 0.22);
-      currentPos.current.z = THREE.MathUtils.lerp(currentPos.current.z, targetPos[2], 0.22);
+      if (!wasFalling.current) {
+        wasFalling.current = true;
+        flightActive.current = false;
+        flightProgress.current = 0;
+        landedNotified.current = false;
+        fallVelocity.current = 0;
+        currentPos.current.set(targetPos[0], targetPos[1], targetPos[2]);
+      }
       fallVelocity.current -= 18 * delta;
       currentPos.current.y += fallVelocity.current * delta;
       groupRef.current.position.copy(currentPos.current);

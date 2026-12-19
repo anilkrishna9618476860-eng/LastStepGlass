@@ -196,8 +196,6 @@ export default function App() {
 
       setIsTransitioning(true);
       const isSafe = activeChallenge.correctSide === side;
-      const prevPlayerRow = playerRow;
-      const prevPlayerSide = playerSide;
 
       setPlayerRow(rowIdx);
       setPlayerSide(side);
@@ -233,26 +231,16 @@ export default function App() {
         soundEngine.playGlassBreak();
         setBrokenPanels((prev) => ({ ...prev, [`${rowIdx}-${side}`]: true }));
         setIsFalling(true);
+        setLives((prev) => Math.max(0, prev - 1));
 
-        if (lives > 0) {
-          setLives((prev) => Math.max(0, prev - 1));
-          const tRecover = setTimeout(() => {
-            setIsFalling(false);
-            setPlayerRow(prevPlayerRow);
-            setPlayerSide(prevPlayerSide);
-            setIsTransitioning(false);
-          }, 1050);
-          gameTimersRef.current.push(tRecover);
-        } else {
-          const tElim = setTimeout(() => {
-            soundEngine.playElimination();
-            soundEngine.stopSuspenseBGM();
-            setGameOverReason('lives');
-            setGameStatus('eliminated');
-            setIsTransitioning(false);
-          }, 1050);
-          gameTimersRef.current.push(tElim);
-        }
+        const tElim = setTimeout(() => {
+          soundEngine.playElimination();
+          soundEngine.stopSuspenseBGM();
+          setGameOverReason('lives');
+          setGameStatus('eliminated');
+          setIsTransitioning(false);
+        }, 1050);
+        gameTimersRef.current.push(tElim);
       }
     },
     [
@@ -265,9 +253,6 @@ export default function App() {
       currentRow,
       brokenPanels,
       challenges,
-      playerRow,
-      playerSide,
-      lives,
     ]
   );
 
