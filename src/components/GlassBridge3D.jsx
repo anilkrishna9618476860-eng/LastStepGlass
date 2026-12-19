@@ -546,6 +546,8 @@ function BridgeScene({
         const challenge = challenges[rowIdx];
         const isLocked = mode === 'game' && challenge ? !challenge.unlocked : false;
         const isActiveRow = mode === 'game' && rowIdx === currentRow && !isFalling && !isLocked;
+        const showOptions =
+          mode === 'game' && Boolean(challenge) && !isLocked && !hasWonAllRows && rowIdx === currentRow;
         const leftBroken = brokenPanels[`${rowIdx}-left`] || false;
         const rightBroken = brokenPanels[`${rowIdx}-right`] || false;
         const leftSafe = revealedSafe[`${rowIdx}-left`] || false;
@@ -572,7 +574,7 @@ function BridgeScene({
               isLocked={isLocked}
               isBroken={leftBroken}
               isSafeRevealed={leftSafe}
-              label={mode === 'game' && challenge ? challenge.leftLabel : undefined}
+              label={showOptions ? challenge.leftLabel : undefined}
               onSelect={() => onSelectPanel && onSelectPanel(rowIdx, 'left')}
             />
             <GlassPanel
@@ -581,7 +583,7 @@ function BridgeScene({
               isLocked={isLocked}
               isBroken={rightBroken}
               isSafeRevealed={rightSafe}
-              label={mode === 'game' && challenge ? challenge.rightLabel : undefined}
+              label={showOptions ? challenge.rightLabel : undefined}
               onSelect={() => onSelectPanel && onSelectPanel(rowIdx, 'right')}
             />
           </group>
