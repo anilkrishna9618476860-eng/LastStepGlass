@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Clock, Heart, RotateCcw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Clock, Heart } from 'lucide-react';
 import GlassBridge3D from './components/GlassBridge3D';
 import Navbar from './components/Navbar';
 import HowToPlayPage from './components/HowToPlayPage';
@@ -15,7 +15,7 @@ import { soundEngine } from './utils/sound';
 
 const TOTAL_ROWS = TOTAL_BRIDGE_ROWS;
 const INITIAL_LIVES = 3;
-const INITIAL_TIME_SECONDS = 45 * 60;
+const INITIAL_TIME_SECONDS = 30 * 60;
 const PARTICIPANT_FORM_URL =
   'https://docs.google.com/forms/d/1LDK1Zk-lkYK4_gMmjLO80-BAJWJhJWXHp-vHGA_q_vw/viewform';
 const WINNER_FORM_URL =
@@ -322,7 +322,7 @@ export default function App() {
     };
   }, [activePage, gameStatus, playerRow, registerExitViolation]);
 
-  // 45-minute countdown timer while actively playing
+  // 30-minute countdown timer while actively playing
   useEffect(() => {
     if (activePage !== 'game' || gameStatus !== 'playing' || playerRow >= TOTAL_ROWS) {
       return;
@@ -494,7 +494,7 @@ export default function App() {
               onSelectPanel={handleSelectPanel}
             />
 
-            {/* Top HUD: bridge progress, 3 lives, 45:00 timer, restart */}
+            {/* Top HUD: bridge progress, 3 lives, 30:00 timer */}
             <div className="absolute top-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
               <div className="glass-panel rounded-full px-4 py-1.5 flex items-center gap-3 pointer-events-auto">
                 <span className="font-tech font-bold tracking-[0.2em] text-xs text-pink-300">
@@ -535,7 +535,7 @@ export default function App() {
                   </span>
                 </div>
 
-                {/* 45:00 Countdown Timer */}
+                {/* 30:00 Countdown Timer */}
                 <div
                   className={`glass-panel rounded-full px-3.5 py-1.5 flex items-center gap-2 border ${
                     timeLeft <= 60
@@ -549,16 +549,6 @@ export default function App() {
                     {formatTimer(timeLeft)}
                   </span>
                 </div>
-
-                {gameStatus === 'playing' && (
-                  <button
-                    onClick={handleStartGame}
-                    title="Restart Game"
-                    className="p-2 rounded-full glass-panel text-white/75 hover:text-pink-300 transition-colors cursor-pointer"
-                  >
-                    <RotateCcw className="w-4 h-4" />
-                  </button>
-                )}
               </div>
             </div>
 
