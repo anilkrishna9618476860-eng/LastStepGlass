@@ -183,6 +183,7 @@ export default function App() {
         isFalling ||
         isTransitioning ||
         timeLeft <= 0 ||
+        lives <= 0 ||
         rowIdx !== currentRow ||
         brokenPanels[`${rowIdx}-${side}`]
       ) {
@@ -196,6 +197,8 @@ export default function App() {
 
       setIsTransitioning(true);
       const isSafe = activeChallenge.correctSide === side;
+      const prevPlayerRow = playerRow;
+      const prevPlayerSide = playerSide;
 
       setPlayerRow(rowIdx);
       setPlayerSide(side);
@@ -231,16 +234,28 @@ export default function App() {
         soundEngine.playGlassBreak();
         setBrokenPanels((prev) => ({ ...prev, [`${rowIdx}-${side}`]: true }));
         setIsFalling(true);
-        setLives((prev) => Math.max(0, prev - 1));
 
-        const tElim = setTimeout(() => {
-          soundEngine.playElimination();
-          soundEngine.stopSuspenseBGM();
-          setGameOverReason('lives');
-          setGameStatus('eliminated');
-          setIsTransitioning(false);
-        }, 1050);
-        gameTimersRef.current.push(tElim);
+        const nextLives = Math.max(0, lives - 1);
+        setLives(nextLives);
+
+        if (nextLives > 0) {
+          const tRecover = setTimeout(() => {
+            setIsFalling(false);
+            setPlayerRow(prevPlayerRow);
+            setPlayerSide(prevPlayerSide);
+            setIsTransitioning(false);
+          }, 1050);
+          gameTimersRef.current.push(tRecover);
+        } else {
+          const tElim = setTimeout(() => {
+            soundEngine.playElimination();
+            soundEngine.stopSuspenseBGM();
+            setGameOverReason('lives');
+            setGameStatus('eliminated');
+            setIsTransitioning(false);
+          }, 1050);
+          gameTimersRef.current.push(tElim);
+        }
       }
     },
     [
@@ -253,6 +268,9 @@ export default function App() {
       currentRow,
       brokenPanels,
       challenges,
+      playerRow,
+      playerSide,
+      lives,
     ]
   );
 
@@ -532,13 +550,15 @@ export default function App() {
                   </span>
                 </div>
 
-                <button
-                  onClick={handleStartGame}
-                  title="Restart Game"
-                  className="p-2 rounded-full glass-panel text-white/75 hover:text-pink-300 transition-colors cursor-pointer"
-                >
-                  <RotateCcw className="w-4 h-4" />
-                </button>
+                {gameStatus === 'playing' && (
+                  <button
+                    onClick={handleStartGame}
+                    title="Restart Game"
+                    className="p-2 rounded-full glass-panel text-white/75 hover:text-pink-300 transition-colors cursor-pointer"
+                  >
+                    <RotateCcw className="w-4 h-4" />
+                  </button>
+                )}
               </div>
             </div>
 
@@ -606,7 +626,6 @@ export default function App() {
           rowReached={currentRow}
           totalRows={TOTAL_ROWS}
           reason={gameOverReason}
-          onTryAgain={handleStartGame}
         />
       )}
 
